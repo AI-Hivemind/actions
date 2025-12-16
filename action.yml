@@ -116,6 +116,10 @@ inputs:
     required: false
     default: ${{ true }}
 
+  semantic_version_version_from_branch:
+    description: "Semantic Versioning: Version From Branch"
+    required: false
+    default: 'false'
 
 outputs:
   sha_short:
@@ -166,7 +170,7 @@ runs:
     - name: Semantic versioning
       if: ${{ inputs.checkout_enabled == 'true' && inputs.semantic_version_enabled == 'true' }}
       id: semantic-version
-      uses: PaulHatch/semantic-version@v4.0.2
+      uses: PaulHatch/semantic-version@v5.4.0
       with:
         branch: ${{ github.ref }}
         tag_prefix: ${{ inputs.semantic_version_tag_prefix }}
@@ -174,6 +178,7 @@ runs:
         minor_pattern: ${{ inputs.semantic_version_minor_pattern }}
         format: ${{ inputs.semantic_version_format }}
         bump_each_commit: ${{ inputs.semantic_version_bump_each_commit }}
+        version_from_branch: ${{ inputs.semantic_version_version_from_branch }}
     
     - name: Semantic Version Tag - Timestamp
       if: ${{ inputs.checkout_enabled == 'true' && inputs.semantic_version_enabled == 'true' && inputs.semantic_version_include_timestamp }}
