@@ -139,7 +139,7 @@ runs:
   steps:
     - name: Checkout
       if: ${{ inputs.checkout_enabled == 'true' && inputs.semantic_version_enabled != 'true' && inputs.checkout_branch == '' }}
-      uses: actions/checkout@v3
+      uses: actions/checkout@v6
       with:
         ref: ${{ github.ref }}
         repository: ${{ inputs.checkout_repo }}
@@ -147,7 +147,7 @@ runs:
 
     - name: Checkout - With Ref
       if: ${{ inputs.checkout_enabled == 'true' && inputs.semantic_version_enabled != 'true' && inputs.checkout_branch != '' }}
-      uses: actions/checkout@v3
+      uses: actions/checkout@v6
       with:
         repository: ${{ inputs.checkout_repo }}
         ref: ${{ inputs.checkout_branch }}
@@ -155,7 +155,7 @@ runs:
     
     - name: Checkout - Semantic Versioning
       if: ${{ inputs.checkout_enabled == 'true' && inputs.semantic_version_enabled == 'true' }}
-      uses: actions/checkout@v3
+      uses: actions/checkout@v6
       with:
         ref: ${{ github.ref }}
         repository: ${{ inputs.checkout_repo }}
@@ -170,7 +170,7 @@ runs:
     - name: Semantic versioning
       if: ${{ inputs.checkout_enabled == 'true' && inputs.semantic_version_enabled == 'true' }}
       id: semantic-version
-      uses: PaulHatch/semantic-version@v5.4.0
+      uses: PaulHatch/semantic-version@v6.0.1
       with:
         branch: ${{ github.ref }}
         tag_prefix: ${{ inputs.semantic_version_tag_prefix }}
@@ -199,12 +199,12 @@ runs:
       if: ${{ inputs.setup_docker == 'true' && inputs.buildcloud_org == '' }}
       # if: ${{ inputs.setup_docker == 'true' }}
       continue-on-error: true
-      uses: docker/setup-qemu-action@v1
+      uses: docker/setup-qemu-action@v4
 
     - name: Set up Docker Buildx
       if: ${{ inputs.setup_docker == 'true' && inputs.buildcloud_org == '' }}
       continue-on-error: true
-      uses: docker/setup-buildx-action@v2
+      uses: docker/setup-buildx-action@v4
       with:
         version: latest
         endpoint: builders
@@ -213,7 +213,7 @@ runs:
     
     - name: Login to DockerHub
       if: ${{ inputs.username != '' && inputs.password != '' }}
-      uses: docker/login-action@v3
+      uses: docker/login-action@v4
       with:
         username: ${{ inputs.username }}
         password: ${{ inputs.password }}
@@ -221,7 +221,7 @@ runs:
     - name: Set up Docker Buildx - Buildcloud
       if: ${{ inputs.setup_docker == 'true' && inputs.buildcloud_org != '' }}
       continue-on-error: true
-      uses: docker/setup-buildx-action@v3
+      uses: docker/setup-buildx-action@v4
       with:
         # version: lab:latest
         driver: cloud
@@ -231,14 +231,14 @@ runs:
     
     - name: Login to Alternate Registry
       if: ${{ inputs.registry_username != '' && inputs.registry_password != '' && inputs.registry != '' }}
-      uses: docker/login-action@v3
+      uses: docker/login-action@v4
       with:
         registry: ${{ inputs.registry }}
         username: ${{ inputs.registry_username }}
         password: ${{ inputs.registry_password }}
 
     - name: Login to GitHub Container Registry
-      uses: docker/login-action@v3
+      uses: docker/login-action@v4
       if: ${{ inputs.ghcr_username != '' && inputs.ghcr_password != '' }}
       with:
         registry: ghcr.io
