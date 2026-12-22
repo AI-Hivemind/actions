@@ -1,0 +1,83 @@
+name: "Coolify Deploy"
+description: "Trigger a Coolify deployment via an internal deploy relay (OIDC) or directly via the Coolify API (HTTP POST), with retries and optional status polling."
+author: "AI-Hivemind"
+
+inputs:
+  relay-url:
+    description: "Optional deploy relay base URL (for example https://deploy.example.com). When set, calls POST <relay-url>/v1/coolify/deploy using GitHub Actions OIDC or token."
+    required: false
+    default: ""
+  relay-audience:
+    description: "Optional OIDC audience for the deploy relay. Defaults to relay-url."
+    required: false
+    default: ""
+  webhook-url:
+    description: "Optional legacy Coolify deploy webhook URL (for example https://coolify.example.com/api/v1/deploy?uuid=...). Always invoked via HTTP POST."
+    required: false
+    default: ""
+  coolify-url:
+    description: "Optional Coolify console base URL (used with app-uuid in direct mode, or as status polling origin)."
+    required: false
+    default: ""
+  app-uuid:
+    description: "Optional Coolify application or resource UUID."
+    required: false
+    default: ""
+  token:
+    description: "Bearer token. Required in direct mode; optional in relay mode when GitHub Actions OIDC (id-token: write) is enabled."
+    required: false
+    default: ""
+  force:
+    description: "Force rebuild/redeploy in Coolify."
+    required: false
+    default: "true"
+  wait:
+    description: "Wait for the deployment to reach a terminal state before succeeding."
+    required: false
+    default: "false"
+  timeout-seconds:
+    description: "Maximum seconds to wait when wait is true."
+    required: false
+    default: "600"
+  poll-interval-seconds:
+    description: "Seconds between deployment status polls in direct mode."
+    required: false
+    default: "5"
+  allow-unverified-status:
+    description: "When wait is true and deployment status returns HTTP 401/403 (or relay reports unverified), emit a warning and succeed instead of failing."
+    required: false
+    default: "true"
+  max-retries:
+    description: "Maximum retries on transient network errors, HTTP 429, or HTTP 5xx."
+    required: false
+    default: "3"
+
+outputs:
+  deployment-uuid:
+    description: "Deployment UUID returned by Coolify or the deploy relay, if available."
+    value: ${{ steps.deploy.outputs.deployment-uuid }}
+  status:
+    description: "Final status: queued, finished, or unverified."
+    value: ${{ steps.deploy.outputs.status }}
+
+runs:
+  using: "composite"
+  steps:
+    - name: Trigger Coolify deployment
+      id: deploy
+      shell: bash
+      env:
+        RELAY_URL: ${{ inputs.relay-url }}
+        RELAY_AUDIENCE: ${{ inputs.relay-audience }}
+        WEBHOOK_URL: ${{ inputs.webhook-url }}
+        COOLIFY_URL: ${{ inputs.coolify-url }}
+        APP_UUID: ${{ inputs.app-uuid }}
+        COOLIFY_TOKEN: ${{ inputs.token }}
+        FORCE_DEPLOY: ${{ inputs.force }}
+        WAIT_FOR_DEPLOY: ${{ inputs.wait }}
+        TIMEOUT_SECONDS: ${{ inputs.timeout-seconds }}
+        POLL_INTERVAL_SECONDS: ${{ inputs.poll-interval-seconds }}
+        ALLOW_UNVERIFIED_STATUS: ${{ inputs.allow-unverified-status }}
+        MAX_RETRIES: ${{ inputs.max-retries }}
+      run: |
+        bash "${{ github.action_path }}/deploy.sh"
